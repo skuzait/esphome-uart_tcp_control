@@ -107,6 +107,19 @@ def test_client_rejects_control_port(tmp_path: Path) -> None:
     assert "control_port requires role: server" in result.stdout + result.stderr
 
 
+def test_log_events_option(tmp_path: Path) -> None:
+    result = run_config(
+        tmp_path,
+        """\
+  role: server
+  port: 8888
+  control_port: 8889
+  log_events: true
+""",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_duplicate_ports_rejected(tmp_path: Path) -> None:
     result = run_config(
         tmp_path,

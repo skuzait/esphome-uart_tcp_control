@@ -44,6 +44,7 @@ uart_tcp_control:
   role: server
   port: 8888
   control_port: 8889
+  log_events: true        # optional; true logs connects/disconnects and framing changes
   allowed_ips:
     - 192.168.10.0/24
 ```
@@ -65,6 +66,7 @@ Options:
 | `port` | yes | — | TCP port to listen on (server) or connect to (client). |
 | `control_port` | no | disabled | Optional server-only TCP listener for the line protocol. Must differ from `port`. |
 | `allowed_ips` | no | all | Server-only IPv4 allow list applied to the enabled listeners. |
+| `log_events` | no | `false` | Log data/control client connects and disconnects and each `SET`/`RESET` framing change at INFO. Warnings and errors are always logged. |
 | `reconnect_interval` | no | `5s` | Backoff between listener/client reconnect attempts. |
 | `timeout` | no | `0s` | Optional idle timeout for the TCP links (`0s` disables). |
 
@@ -140,7 +142,7 @@ If `control_port` is omitted, no control listener or control client socket is op
 - `last_uart_tx_age_ms` remains `-1` after sending request bytes: the request bytes never reached the UART; check the data connection/client.
 - Data-client disconnect count increases: the TCP client or network dropped the connection.
 
-The component logs data/control connects and disconnects, UART framing changes, and control-buffer overflow through ESPHome's logger.
+The component logs data/control connects and disconnects, UART framing changes, and control-buffer overflow through ESPHome's logger. Set `log_events: true` to enable the routine connection and framing-change INFO logs; they are off by default to avoid filling logs when a client reconnects or changes framing frequently. Warnings/errors remain enabled.
 
 ## Python client
 

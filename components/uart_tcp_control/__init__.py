@@ -22,6 +22,7 @@ MULTI_CONF = True
 DOMAIN = "uart_tcp_control"
 
 CONF_CONTROL_PORT = "control_port"
+CONF_LOG_EVENTS = "log_events"
 
 uart_tcp_control_ns = cg.esphome_ns.namespace("uart_tcp_control")
 UartTcpControl = uart_tcp_control_ns.class_(
@@ -34,6 +35,7 @@ BASE_SCHEMA = cv.Schema(
         cv.Required(CONF_UART_ID): cv.use_id(uart.UARTComponent),
         cv.Required(CONF_PORT): cv.port,
         cv.Optional(CONF_CONTROL_PORT): cv.port,
+        cv.Optional(CONF_LOG_EVENTS, default=False): cv.boolean,
         cv.Optional(
             CONF_RECONNECT_INTERVAL, default="5s"
         ): cv.positive_time_period_milliseconds,
@@ -127,6 +129,7 @@ async def to_code(config: ConfigType) -> None:
     else:
         cg.add(var.set_control_enabled(False))
 
+    cg.add(var.set_log_events(config[CONF_LOG_EVENTS]))
     cg.add(var.set_reconnect_interval(config[CONF_RECONNECT_INTERVAL]))
     if (timeout := config[CONF_TIMEOUT]).total_milliseconds > 0:
         cg.add(var.set_idle_timeout(timeout.total_milliseconds))

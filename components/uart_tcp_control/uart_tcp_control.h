@@ -30,6 +30,7 @@ class UartTcpControl : public Component, public uart::UARTDevice {
   void set_server(bool server) { this->data_server_ = server; }
   void set_control_port(uint16_t port) { this->control_link_.set_port(port); }
   void set_control_enabled(bool enabled) { this->control_enabled_ = enabled; }
+  void set_log_events(bool enabled) { this->log_events_ = enabled; }
   void set_reconnect_interval(uint32_t ms) {
     this->data_link_.set_reconnect_interval(ms);
     this->control_link_.set_reconnect_interval(ms);
@@ -71,6 +72,7 @@ class UartTcpControl : public Component, public uart::UARTDevice {
   bool data_was_up_{false};
   bool control_was_up_{false};
   bool control_enabled_{false};
+  bool log_events_{false};
 
   char control_buf_[192]{};
   size_t control_buf_len_{0};

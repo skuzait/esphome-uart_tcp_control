@@ -118,6 +118,7 @@ void UartTcpControl::dump_config() {
   }
   ESP_LOGCONFIG(TAG, "  Reconnect interval: %" PRIu32 " ms", this->data_link_.reconnect_interval());
   ESP_LOGCONFIG(TAG, "  Idle timeout: %" PRIu32 " ms", this->data_link_.idle_timeout());
+  ESP_LOGCONFIG(TAG, "  Event logging: %s", this->log_events_ ? "enabled" : "disabled");
   ESP_LOGCONFIG(TAG, "  UART: %" PRIu32 " %u%s%u", this->baud_rate_, this->data_bits_,
                 parity_short_name(static_cast<uart::UARTParityOptions>(this->parity_)),
                 this->stop_bits_);
@@ -151,10 +152,12 @@ void UartTcpControl::sync_data_link_() {
   this->data_was_up_ = up;
   if (up) {
     this->discard_available();
-    ESP_LOGI(TAG, "Data client connected");
+    if (this->log_events_)
+      ESP_LOGI(TAG, "Data client connected");
   } else {
     this->data_disconnects_++;
-    ESP_LOGI(TAG, "Data client disconnected");
+    if (this->log_events_)
+      ESP_LOGI(TAG, "Data client disconnected");
   }
 }
 
@@ -170,10 +173,12 @@ void UartTcpControl::sync_control_link_() {
     }
   }
   if (up) {
-    ESP_LOGI(TAG, "Control client connected");
+    if (this->log_events_)
+      ESP_LOGI(TAG, "Control client connected");
   } else {
     this->control_disconnects_++;
-    ESP_LOGI(TAG, "Control client disconnected");
+    if (this->log_events_)
+      ESP_LOGI(TAG, "Control client disconnected");
   }
 }
 
@@ -196,7 +201,8 @@ void UartTcpControl::restore_defaults_() {
   this->data_bits_ = this->default_data_bits_;
   this->stop_bits_ = this->default_stop_bits_;
   this->parity_ = this->default_parity_;
-  ESP_LOGI(TAG, "UART restored to YAML defaults");
+  if (this->log_events_)
+    ESP_LOGI(TAG, "UART restored to YAML defaults");
 #endif
 }
 
@@ -444,8 +450,9 @@ void UartTcpControl::handle_control_line_(char *line) {
     this->data_bits_ = static_cast<uint8_t>(bits);
     this->parity_ = static_cast<uint8_t>(parity);
     this->stop_bits_ = static_cast<uint8_t>(stop);
-    ESP_LOGI(TAG, "UART reconfigured: %" PRIu32 " %u%s%u", baud, bits,
-             parity_short_name(parity), stop);
+    if (this->log_events_)
+      ESP_LOGI(TAG, "UART reconfigured: %" PRIu32 " %u%s%u", baud, bits,
+               parity_short_name(parity), stop);
     this->send_control_f_("OK SET baud=%" PRIu32 " data=%u parity=%s stop=%u\n",
                           baud, bits, parity_name(parity), stop);
 #else
