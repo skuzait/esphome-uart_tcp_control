@@ -24,12 +24,6 @@ external_components:
 ## Configuration
 
 ```yaml
-external_components:
-  - source:
-      type: local
-      path: components
-    components: [uart_tcp_control]
-
 uart:
   id: meter_uart
   tx_pin: GPIO1
